@@ -45,7 +45,7 @@ body{
   background:radial-gradient(ellipse at 50% 0%, #171d26 0%, var(--bg-deep) 60%);
   font-family:'IBM Plex Sans', sans-serif;
   color:var(--text-primary);
-  padding:14px 12px 40px;
+  padding:6px 12px 40px;   /* little air above the title (Wayne, 25-Nov-2026; App Conventions §3d) */
 }
 .mono{ font-family:'IBM Plex Mono', monospace; }
 .rig{ width:100%; max-width:780px; margin:0 auto; }
@@ -75,16 +75,16 @@ body{
 .title-row .ver{ font-size:11px; color:var(--text-muted); }
 .purpose-line{
   font-size:12.5px; color:var(--teal);
-  margin:4px 4px 10px; line-height:1.5;
+  margin:4px 4px 8px; line-height:1.5;
 }
 .purpose-label{ color:var(--text-primary); }
 
 /* panel + step cards */
-.panel{ background:var(--bg-panel); border:1px solid var(--bezel); border-radius:10px; padding:12px; }
-.step{ border:1px solid var(--bezel); border-radius:8px; padding:12px; margin-bottom:12px; background:rgba(16,20,26,0.35); }
-.step:last-child{ margin-bottom:0; }
-.step h2{ font-size:13.5px; font-weight:600; margin:0 0 8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.step h2 .num{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--amber); border:1px solid var(--amber-dim); border-radius:4px; padding:1px 5px; }
+/* §3d step cards (App Conventions, 01-Dec-2026): no outer box, circled number beside the title, full-width body */
+.panel, .panel > #app:not([hidden]){ display:flex; flex-direction:column; gap:8px; }
+.step{ padding:10px 12px; background:var(--bg-panel); border:1px solid var(--bezel-hi); border-radius:10px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.03), 0 6px 18px rgba(0,0,0,0.25); }
+.step h2{ font-size:13.5px; font-weight:600; margin:0 0 6px; display:flex; align-items:center; gap:4px 8px; flex-wrap:wrap; }
+.step h2 .num{ flex:none; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font:500 11px 'IBM Plex Mono',monospace; color:var(--amber); border:1px solid var(--amber-dim); border-radius:50%; }
 .step h2 .sub{ font-weight:400; font-size:11.5px; color:var(--text-muted); }
 .note{ font-size:11.5px; color:var(--text-muted); line-height:1.5; margin:6px 0 0; }
 .note b{ color:var(--text-primary); font-weight:500; }
@@ -92,7 +92,7 @@ body{
 /* controls */
 .ctl-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
 .ctl{ display:flex; flex-direction:column; gap:4px; min-width:0; }
-.ctl label, .ctl .lbl{ font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; }
+.ctl label, .ctl .lbl{ font-size:11.5px; color:var(--text-muted); }
 .ctl .row{ display:flex; gap:6px; min-width:0; }
 select{
   font:500 13.5px 'IBM Plex Sans',sans-serif; color:var(--text-primary); background:var(--bg-deep);
@@ -192,7 +192,7 @@ svg.trend .dash{ stroke-dasharray:4 4; }
 /* v0.38: live NTSB check in tail search */
 .live-tag{ display:inline-block; font:600 9.5px 'IBM Plex Mono',monospace; letter-spacing:.06em; color:var(--teal); border:1px solid var(--teal); border-radius:4px; padding:0 4px; margin-left:6px; vertical-align:1px; }
 .live-box{ border-left:2px solid var(--teal); padding:4px 0 4px 10px; margin:2px 0 8px; }
-.live-box .lh{ font:600 10.5px 'IBM Plex Mono',monospace; letter-spacing:.06em; color:var(--teal); text-transform:uppercase; margin-bottom:3px; }
+.live-box .lh{ font:600 11.5px 'IBM Plex Sans',sans-serif; color:var(--teal); margin-bottom:3px; }
 .live-box ul{ margin:3px 0 0 16px; padding:0; }
 .live-extra h3{ font-size:12px; font-weight:600; margin:14px 0 4px; color:var(--teal); }
 .live-extra .lx{ border-bottom:1px solid var(--bezel); padding:7px 2px; font-size:12.5px; display:grid; grid-template-columns:86px minmax(0,1fr) auto; gap:8px; }
@@ -287,6 +287,7 @@ table.sum tr.hl td:first-child{ box-shadow:inset 3px 0 0 var(--hl); color:var(--
 .brow.hl{ background:var(--hl-bg); box-shadow:inset 3px 0 0 var(--hl); }
 
 @media (max-width:560px){
+  .step{ padding:8px 10px; }
   .ctl-grid{ grid-template-columns:minmax(0,1fr); }
   .fcols{ grid-template-columns:minmax(0,1fr); }
   .brow{ grid-template-columns:minmax(0,1fr); gap:3px; }
@@ -511,7 +512,7 @@ svg.sf.sf-zoomed{ cursor:grab; } svg.sf.sf-zoomed:active{ cursor:grabbing; }
 <div class="rig">
   <div class="title-row">
     <h1>GA Accident Stats</h1>
-    <span class="ver mono">v0.42</span>
+    <span class="ver mono">v0.43</span>
   </div>
   <p class="purpose-line"><span class="purpose-label">Purpose:</span> Know what tends to go wrong in your airplane. Compare US accident records for piston and turboprop types (one or several on each side) by accident category, phase of flight and severity, with registered-fleet rates, top NTSB findings and the latest accidents (currently no accident or registration data from outside the USA).</p>
   <div class="tail-top"><a class="btn primary" id="trackLink" href="https://tracking-piston-ga-accidents.netlify.app/">Track individual accidents by type, N-number, etc. →</a></div>
