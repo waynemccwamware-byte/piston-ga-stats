@@ -347,6 +347,13 @@ body.fv .sf-more > summary{ display:list-item; cursor:pointer; font-size:12px; c
 #sfZoom button:disabled{ opacity:.35; cursor:default; }
 .sf-zl{ align-self:center; font-size:11.5px; color:var(--amber); }
 svg.sf.sf-zoomed{ cursor:grab; } svg.sf.sf-zoomed:active{ cursor:grabbing; }
+  /* v0.44 (01-Dec-2026): bar counts, full finding wording and preset descriptions on tap, click or hover */
+  /* GGP point tips v1 (01-Dec-2026, App Conventions): tap or click a chart point for its details; hover shows it with a mouse */
+  [data-tip]{ cursor:pointer; }
+  [data-tip]:hover circle.pt{ stroke:#e7e4dc; stroke-width:1.5; }
+  .ggp-tip{ position:fixed; z-index:60; max-width:280px; background:#0f141b; border:1px solid var(--bezel-hi, #3a4454); border-radius:6px; padding:7px 10px; font:400 12.5px/1.45 'IBM Plex Sans', sans-serif; color:#e7e4dc; box-shadow:0 6px 18px rgba(0,0,0,.45); pointer-events:none; }
+  .ggp-tip b{ font-weight:600; color:#fff; }
+  .ggp-tip .m{ color:var(--text-muted, #8b93a1); font-size:11.5px; }
 </style>
 <!-- GGP-FOOTER-CSS START v1.16 · 25-Nov-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
 <script>
@@ -512,7 +519,7 @@ svg.sf.sf-zoomed{ cursor:grab; } svg.sf.sf-zoomed:active{ cursor:grabbing; }
 <div class="rig">
   <div class="title-row">
     <h1>GA Accident Stats</h1>
-    <span class="ver mono">v0.43</span>
+    <span class="ver mono">v0.44</span>
   </div>
   <p class="purpose-line"><span class="purpose-label">Purpose:</span> Know what tends to go wrong in your airplane. Compare US accident records for piston and turboprop types (one or several on each side) by accident category, phase of flight and severity, with registered-fleet rates, top NTSB findings and the latest accidents (currently no accident or registration data from outside the USA).</p>
   <div class="tail-top"><a class="btn primary" id="trackLink" href="https://tracking-piston-ga-accidents.netlify.app/">Track individual accidents by type, N-number, etc. →</a></div>
@@ -1181,8 +1188,9 @@ function pairedBars(el, keys, getLabel, countsA, countsB, totA, totB, clickFn, h
   const max=Math.max(1e-9,...keys.map(k=>Math.max(totA?(countsA[k]||0)/totA:0, totB?(countsB[k]||0)/totB:0)));
   el.innerHTML=keys.map(k=>{
     const [lab,sub]=getLabel(k);
+    // v0.44: each bar's details on tap, click or hover (App Conventions 3e); on a category row the tap still filters too
     const line=(cnt,tot,cls,name)=>{ if(tot==null) return ''; const p=tot?cnt/tot:0;
-      return `<div class="bline"><div class="bfill ${cls}" style="width:${(85*p/max).toFixed(1)}%" title="${esc(name)}: ${cnt} of ${tot}"></div><span class="bval">${Math.round(100*p)}% · ${cnt}</span></div>`; };
+      return `<div class="bline" data-tip="${esc(lab+(sub?' ('+sub+')':'')+'\n'+name+': '+cnt.toLocaleString()+' of '+tot.toLocaleString()+' ('+Math.round(100*p)+'%)')}"><div class="bfill ${cls}" style="width:${(85*p/max).toFixed(1)}%"></div><span class="bval">${Math.round(100*p)}% · ${cnt}</span></div>`; };
     return `<div class="brow${clickFn?' clickable':''}${clickFn&&st.cat===k?' sel':''}${hl&&hl.has(k)?' hl':''}" data-k="${esc(k)}" ${clickFn?'role="button" tabindex="0"':''}>
       <div class="blabel">${esc(lab)}${sub?`<small>${esc(sub)}</small>`:''}</div>
       <div class="btrack">${line(countsA[k]||0,totA,'a',selLabel(st.a))}${line(countsB[k]||0,totB,'b',selLabel(st.b))}</div></div>`;
@@ -1380,7 +1388,7 @@ function renderFindings(){
     for(const r of withF){ const seen=new Set(); for(const x of r[C.fnd]){ const id=x>>1; if(seen.has(id)) continue; seen.add(id); c[id]=(c[id]||0)+1; if(x&1) cc[id]=(cc[id]||0)+1; } }
     const top=Object.keys(c).sort((p,q)=>c[q]-c[p]).slice(0,10);
     const body = !withF.length ? '<div class="empty">No findings for 2008 on in this selection.</div>' :
-      top.map(id=>{ const full=M.findings[id]; return `<div class="fitem" title="${esc(full)}"><span>${esc(shortFind(full))}<small>${esc(full.split('-').slice(0,2).join(' › '))}${cc[id]?` · cause in ${cc[id]}`:''}</small></span><span>${Math.round(100*c[id]/withF.length)}%</span></div>`; }).join('');
+      top.map(id=>{ const full=M.findings[id]; return `<div class="fitem" data-tip="${esc(shortFind(full)+'\n'+full.split('-').join(' › '))}"><span>${esc(shortFind(full))}<small>${esc(full.split('-').slice(0,2).join(' › '))}${cc[id]?` · cause in ${cc[id]}`:''}</small></span><span>${Math.round(100*c[id]/withF.length)}%</span></div>`; }).join('');
     return `<div class="fcol"><h3><span class="swatch ${j?'sw-b':'sw-a'}"></span>${esc(selLabel(sel))} <span class="ci" style="color:var(--text-muted);font-weight:400">· ${withF.length} accidents with findings</span></h3>${body}</div>`;
   });
   $('findCols').innerHTML=cols.join('');
@@ -1679,7 +1687,7 @@ function computeHL(){
   HL.items=items;
 }
 function buildPresets(){
-  $('pchips').innerHTML=PRESETS.map((p,i)=>`<button type="button" class="pchip" data-id="${p.id}" aria-pressed="false" title="${esc(p.hook)}"><b><span class="pn">${i+1}</span>${esc(p.label)}</b></button>`).join('');
+  $('pchips').innerHTML=PRESETS.map((p,i)=>`<button type="button" class="pchip" data-id="${p.id}" aria-pressed="false" data-tip="${esc(p.label+'\n'+p.hook)}"><b><span class="pn">${i+1}</span>${esc(p.label)}</b></button>`).join('');
   $('pchips').addEventListener('click',e=>{ const b=e.target.closest('.pchip'); if(b) applyPreset(b.dataset.id); });
   $('callout').addEventListener('click',e=>{
     const t=e.target.closest('button'); if(!t) return;
@@ -2186,5 +2194,35 @@ fetch('https://tally.yuki.sh/counters/wamware/piston-ga-stats', { method: 'POST'
 })();
 </script>
 <!-- GGP-FOOTER-JS END -->
+<script>
+  // ---------- GGP point tips v1 (App Conventions): any SVG/HTML element with data-tip="line 1\nline 2…" shows a small card ----------
+  // Tap or click pins it (tap elsewhere, a real scroll or Esc closes); with a mouse, hovering shows it too. First line bold; a line starting "#" is muted.
+  (function(){
+    let tip = null, pinned = null, y0 = 0;
+    const box = () => { if (!tip){ tip = document.createElement('div'); tip.className = 'ggp-tip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true; document.body.appendChild(tip); } return tip; };
+    const escT = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const show = (el, x, y) => {
+      const t = box();
+      t.innerHTML = el.getAttribute('data-tip').split('\n').map((l, i) => i === 0 ? '<b>' + escT(l) + '</b>' : l.startsWith('#') ? '<div class="m">' + escT(l.slice(1)) + '</div>' : '<div>' + escT(l) + '</div>').join('');
+      t.hidden = false;
+      const r = t.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+      let left = x + 12, top = y + 12;
+      if (left + r.width > vw - 6) left = Math.max(6, x - r.width - 12);
+      if (top + r.height > vh - 6) top = Math.max(6, y - r.height - 12);
+      t.style.left = left + 'px'; t.style.top = top + 'px'; y0 = window.scrollY;
+    };
+    const hide = () => { if (tip) tip.hidden = true; pinned = null; };
+    document.addEventListener('click', e => {
+      const el = e.target.closest && e.target.closest('[data-tip]');
+      if (!el){ hide(); return; }
+      if (pinned === el){ hide(); return; }
+      pinned = el; show(el, e.clientX, e.clientY);
+    });
+    document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse' || pinned) return; const el = e.target.closest && e.target.closest('[data-tip]'); if (el) show(el, e.clientX, e.clientY); });
+    document.addEventListener('pointerout', e => { if (e.pointerType !== 'mouse' || pinned) return; const el = e.target.closest && e.target.closest('[data-tip]'); if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) hide(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+    window.addEventListener('scroll', () => { if (tip && !tip.hidden && Math.abs(window.scrollY - y0) > 40) hide(); }, { passive: true });   // a nudge doesn't close it
+  })();
+</script>
 </body>
 </html>
