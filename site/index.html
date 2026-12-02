@@ -83,9 +83,9 @@ body{
 /* §3d step cards (App Conventions, 01-Dec-2026): no outer box, circled number beside the title, full-width body */
 .panel, .panel > #app:not([hidden]){ display:flex; flex-direction:column; gap:8px; }
 .step{ padding:10px 12px; background:var(--bg-panel); border:1px solid var(--bezel-hi); border-radius:10px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.03), 0 6px 18px rgba(0,0,0,0.25); }
-.step h2{ font-size:13.5px; font-weight:600; margin:0 0 6px; display:flex; align-items:center; gap:4px 8px; flex-wrap:wrap; }
+.step h2{ font-size:15px; font-weight:600; margin:0 0 6px; display:flex; align-items:center; gap:4px 8px; flex-wrap:wrap; }
 .step h2 .num{ flex:none; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font:500 11px 'IBM Plex Mono',monospace; color:var(--amber); border:1px solid var(--amber-dim); border-radius:50%; }
-.step h2 .sub{ font-weight:400; font-size:11.5px; color:var(--text-muted); }
+.step h2 .sub{ font-weight:400; font-size:12px; color:var(--text-muted); }
 .note{ font-size:11.5px; color:var(--text-muted); line-height:1.5; margin:6px 0 0; }
 .note b{ color:var(--text-primary); font-weight:500; }
 
@@ -150,7 +150,7 @@ svg.trend .dash{ stroke-dasharray:4 4; }
 
 /* findings */
 .fcols{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
-.fcol h3{ font-size:12px; margin:0 0 6px; font-weight:600; }
+.fcol h3{ font-size:13.5px; margin:0 0 6px; font-weight:600; }
 .fitem{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; font-size:12px; padding:4px 0; border-bottom:1px solid var(--bezel); }
 .fitem span:last-child{ font-family:'IBM Plex Mono',monospace; color:var(--text-muted); font-size:11px; }
 .fitem small{ display:block; color:var(--text-muted); font-size:10.5px; }
@@ -194,7 +194,7 @@ svg.trend .dash{ stroke-dasharray:4 4; }
 .live-box{ border-left:2px solid var(--teal); padding:4px 0 4px 10px; margin:2px 0 8px; }
 .live-box .lh{ font:600 11.5px 'IBM Plex Sans',sans-serif; color:var(--teal); margin-bottom:3px; }
 .live-box ul{ margin:3px 0 0 16px; padding:0; }
-.live-extra h3{ font-size:12px; font-weight:600; margin:14px 0 4px; color:var(--teal); }
+.live-extra h3{ font-size:13.5px; font-weight:600; margin:14px 0 4px; color:var(--teal); }
 .live-extra .lx{ border-bottom:1px solid var(--bezel); padding:7px 2px; font-size:12.5px; display:grid; grid-template-columns:86px minmax(0,1fr) auto; gap:8px; }
 .live-extra .lx .dt{ font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--text-muted); }
 .live-extra .meta{ color:var(--text-muted); font-size:11px; margin-top:4px; }
@@ -265,7 +265,7 @@ svg.trend .dash{ stroke-dasharray:4 4; }
 .callout{ margin-top:0; border:1px solid var(--hl); border-left-width:4px; border-radius:7px; background:var(--hl-bg); padding:10px 34px 10px 12px; position:relative; animation:coIn .25s ease; }
 @keyframes coIn{ from{ opacity:0; transform:translateY(-4px); } to{ opacity:1; transform:none; } }
 @media (prefers-reduced-motion:reduce){ .callout{ animation:none; } }
-.callout h3{ font-size:12.5px; margin:0 0 2px; color:var(--hl); font-weight:500; }
+.callout h3{ font-size:13.5px; margin:0 0 2px; color:var(--hl); font-weight:600; }
 .callout .hook{ font-size:12px; color:var(--text-muted); margin:0 0 8px; }
 table.co-t{ width:100%; border-collapse:collapse; font-size:12px; }
 table.co-t th{ font-weight:400; color:var(--text-muted); font-size:11.5px; text-align:right; padding:0 0 4px 10px; white-space:nowrap; }
@@ -519,7 +519,7 @@ svg.sf.sf-zoomed{ cursor:grab; } svg.sf.sf-zoomed:active{ cursor:grabbing; }
 <div class="rig">
   <div class="title-row">
     <h1>GA Accident Stats</h1>
-    <span class="ver mono">v0.44</span>
+    <span class="ver mono">v0.45</span>
   </div>
   <p class="purpose-line"><span class="purpose-label">Purpose:</span> Know what tends to go wrong in your airplane. Compare US accident records for piston and turboprop types (one or several on each side) by accident category, phase of flight and severity, with registered-fleet rates, top NTSB findings and the latest accidents (currently no accident or registration data from outside the USA).</p>
   <div class="tail-top"><a class="btn primary" id="trackLink" href="https://tracking-piston-ga-accidents.netlify.app/">Track individual accidents by type, N-number, etc. →</a></div>
