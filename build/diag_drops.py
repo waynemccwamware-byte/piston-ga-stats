@@ -18,6 +18,7 @@ Y0, Y1 = 2019, 2025
 tot = collections.defaultdict(collections.Counter)      # year -> reason -> fatal accidents
 alltot = collections.defaultdict(collections.Counter)   # year -> reason -> all accidents
 lst = []
+om = collections.defaultdict(collections.Counter)
 for a in rd(P + 'aircraft.csv'):
     e = ev.get(a['ev_id'])
     if not e or not e['ev_year'].isdigit(): continue
@@ -43,6 +44,7 @@ for a in rd(P + 'aircraft.csv'):
         elif not fam: why = 'listed make, model not matched' if brand(a['acft_make']) else 'other make'
         elif not (hit or N[:1].isdigit()): why = 'listed type, no US registration match'
         else: why = 'listed type, dropped for another reason'
+        if fatal and why == 'other make' and y >= 2022: om[y][a['acft_make'].strip().upper()] += 1
         if fatal and why.startswith('listed') and y >= 2022:
             lst.append((y, a['ntsb_no'].strip(), 'N' + N, a['acft_make'].strip(), mdl, a['acft_serial_no'].strip(), why, f0 or '', f1 or '', len(cand)))
     alltot[y][why] += 1
@@ -55,6 +57,8 @@ o += ['', 'All accidents by year:', '', '| Year | ' + ' | '.join(reasons) + ' | 
 for y in range(Y0, Y1 + 1): o.append(f'| {y} | ' + ' | '.join(str(alltot[y][r]) for r in reasons) + f' | {sum(alltot[y].values())} |')
 o += ['', 'Fatal accidents of listed makes/types dropped, 2022 on:', '', '| Year | NTSB | Reg | Make | Model+series | Serial | Why | name family | registry family | registry rows for N |', '|---|---|---|---|---|---|---|---|---|---|']
 for r in sorted(lst): o.append('| ' + ' | '.join(str(x) for x in r) + ' |')
+o += ['', 'Fatal accidents dropped as other make, by NTSB make text:', '']
+for y in sorted(om): o.append(f'- {y}: ' + '; '.join(f'{k} {v}' for k, v in om[y].most_common()))
 os.makedirs('diag', exist_ok=True)
 open('diag/report.md', 'w').write('\n'.join(o) + '\n')
 print('\n'.join(o[:30]))
