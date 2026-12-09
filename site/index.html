@@ -551,7 +551,7 @@ svg.sf.sf-zoomed{ cursor:grab; } svg.sf.sf-zoomed:active{ cursor:grabbing; }
   <div class="ggp-nav-row"><nav id="ggpNav" class="ggp-nav" aria-label="GeezerGeek Pilot apps"></nav></div>
   <div class="title-row">
     <h1>GA Accident Stats</h1>
-    <span class="ver mono">v0.47</span>
+    <span class="ver mono">v0.48</span>
   </div>
   <p class="purpose-line"><span class="purpose-label">Purpose:</span> Know what tends to go wrong in your airplane. Compare US accident records for piston and turboprop types (one or several on each side) by accident category, phase of flight and severity, with registered-fleet rates, top NTSB findings and the latest accidents (currently no accident or registration data from outside the USA).</p>
   <div class="tail-top"><a class="btn primary" id="trackLink" href="https://tracking-piston-ga-accidents.netlify.app/">Track individual accidents by type, N-number, etc. →</a></div>
@@ -734,9 +734,9 @@ svg.sf.sf-zoomed{ cursor:grab; } svg.sf.sf-zoomed:active{ cursor:grabbing; }
             <button type="button" data-v="fatal" aria-pressed="true">Fatal accidents</button>
           </div>
           <div class="seg" id="toCat" role="group" aria-label="Category">
-            <button type="button" data-v="ps" aria-pressed="true">All piston singles</button>
-            <button type="button" data-v="pm" aria-pressed="false">All piston twins</button>
-            <button type="button" data-v="t" aria-pressed="false">All turboprops</button>
+            <button type="button" data-v="ps" aria-pressed="true">Listed piston singles</button>
+            <button type="button" data-v="pm" aria-pressed="false">Listed piston twins</button>
+            <button type="button" data-v="t" aria-pressed="false">Listed turboprops</button>
           </div>
           <div class="seg" id="toSmooth" role="group" aria-label="Smoothing">
             <button type="button" data-v="3" aria-pressed="true">3-yr average</button>
@@ -854,11 +854,11 @@ const isTP = i => !!(M.eng && M.eng[i]==='T');
 const GROUP = { b:['all types','types',':*'], s:['all singles','singles',':singles'], m:['all twins','twins',':twins'] };
 // global groups: token -> [label, link name, test]
 const GG = {
-  all:['All types','All:types', ()=>true],
-  p:  ['All pistons','All:*', i=>!isTP(i)],
-  ps: ['All piston singles','All:singles', i=>!isTP(i)&&!isTwin(i)],
-  pm: ['All piston twins','All:twins', i=>!isTP(i)&&isTwin(i)],
-  t:  ['All turboprops','All:turboprops', i=>isTP(i)],
+  all:['All listed types','All:types', ()=>true],
+  p:  ['Listed pistons','All:*', i=>!isTP(i)],
+  ps: ['Listed piston singles','All:singles', i=>!isTP(i)&&!isTwin(i)],
+  pm: ['Listed piston twins','All:twins', i=>!isTP(i)&&isTwin(i)],
+  t:  ['Listed turboprops','All:turboprops', i=>isTP(i)],
 };
 const GG_ORDER=['all','p','t','ps','pm'];
 const hasBoth = b => { const k=FAMS.map((f,i)=>f[0]===b?isTwin(i):null).filter(x=>x!==null); return k.includes(true)&&k.includes(false); };
@@ -1199,7 +1199,7 @@ function renderSummary(){
   const fr=dataFrac(), e=ntsbEnd(), endTxt=`${String(e.getUTCDate()).padStart(2,'0')}-${MON[e.getUTCMonth()+1]}-${e.getUTCFullYear()}`;
   const partial = (st.y1===lastYear() && fr<0.999) ? ` ${st.y1} counts as ${Math.round(fr*100)}% of a year (data through ${endTxt}).` : '';
   const derived = st.y0<2008 ? ' Years before 2008 use derived categories.' : '';
-  const grp = sides.some(x=>!x.startsWith('f:')) ? ' Group picks ("All …", or several types ticked together) add up the model families this app lists (ag aircraft, antiques/warbirds and turboprop twins are not included); the Cessna 336/337 (centerline thrust) counts as a twin. "All pistons" and "All turboprops" are those lists across every brand in the app, not the whole US fleet.' : '';
+  const grp = sides.some(x=>!x.startsWith('f:')) ? ' Group picks ("Listed …", or several types ticked together) add up the model families this app lists (other makes, homebuilts, ag aircraft, antiques/warbirds and turboprop twins are not included); the Cessna 336/337 (centerline thrust) counts as a twin. "Listed pistons" and "Listed turboprops" are those lists across every brand in the app, not the whole US fleet; for every US piston airplane see Tracking Piston GA Accidents.' : '';
   const tp = sides.some(selHasTP) ? ' Turboprops usually fly far more hours a year than piston singles, so a per-registered-aircraft rate overstates their risk per hour flown.' : '';
   const jp = sides.some(x=>selFams(x).has(JETPROP_I)) ? ' JetPROP: most conversions still show their original piston engine on the FAA registry, so its fleet count is far too low and no rate is shown; in a group it inflates the rate slightly (and the Malibu/Mirage fleet includes those airframes).' : '';
   const op = st.op==='91' ? '' : ' Part 135 accidents are counted against the whole registered fleet (the registry doesn’t say which airplanes fly for hire), so Part 135 rates read low.';
@@ -1370,7 +1370,7 @@ function renderReg(){
 // v0.34: total accidents per year for a whole category (piston singles / twins / turboprops), not a rate.
 // Follows the years, purpose and Part 91/135 filters. Category defaults to Type A's (as section 3 does) until picked.
 // The last data year is partial: its count is scaled up to a full year and drawn dashed (the tooltip gives the real count).
-const TO_CATS = {ps:['g:ps','All piston singles','piston-single'], pm:['g:pm','All piston twins','piston-twin'], t:['g:t','All turboprops','turboprop']};
+const TO_CATS = {ps:['g:ps','Listed piston singles','piston-single'], pm:['g:pm','Listed piston twins','piston-twin'], t:['g:t','Listed turboprops','turboprop']};
 function toCat(){ if(st.toC) return st.toC; const cs=new Set([...selFams(st.a)].map(i=>isTP(i)?'t':isTwin(i)?'pm':'ps')); return cs.size===1?[...cs][0]:'ps'; }
 function renderTotals(){
   const cat=toCat(); setSeg('toCat',cat);
@@ -1409,7 +1409,7 @@ function renderTotals(){
   hit.addEventListener('pointerleave',()=>{ tip.style.display='none'; xh.setAttribute('visibility','hidden'); });
   const e=ntsbEnd(), endTxt=`${String(e.getUTCDate()).padStart(2,'0')}-${MON[e.getUTCMonth()+1]}-${e.getUTCFullYear()}`;
   const pur=st.pur==='all'?'all purposes':PUR[+st.pur].toLowerCase()+' flights only';
-  $('toNote').innerHTML=`${(st.toS===3?'Centered 3-year average. ':'')}Every ${TO_CATS[cat][2]} type in the app added together (${fs.size} types; Types A and B don’t change this chart), ${pur}, ${OPTXT[st.op]}. A count, not a rate: it rises and falls with the size of the fleet and how much it flies, so the rate chart above is the one for comparing safety.${partial?` ${last} runs only to ${endTxt}; its count is scaled up to a full year and drawn dashed.`:''}${cat==='ps'||cat==='pm'?' A midair between two airplanes in the category counts as two accidents.':''}`;
+  $('toNote').innerHTML=`${(st.toS===3?'Centered 3-year average. ':'')}Every ${TO_CATS[cat][2]} type this app lists added together (${fs.size} types from the makes it covers; other makes and homebuilts are not included, and Types A and B don’t change this chart), ${pur}, ${OPTXT[st.op]}. <a href="https://tracking-piston-ga-accidents.netlify.app/">Tracking Piston GA Accidents</a> counts every US piston airplane. A count, not a rate: it rises and falls with the size of the fleet and how much it flies, so the rate chart above is the one for comparing safety.${partial?` ${last} runs only to ${endTxt}; its count is scaled up to a full year and drawn dashed.`:''}${cat==='ps'||cat==='pm'?' A midair between two airplanes in the category counts as two accidents.':''}`;
 }
 function niceMax(v){ if(v<=0) return 1; const p=Math.pow(10,Math.floor(Math.log10(v))), n=v/p; return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p; }
 function renderFindings(){
@@ -1655,7 +1655,7 @@ function ntsbLinks(n){
 // Ordered big picture to small. Hooks pose the question; they never state an answer:
 // what gets highlighted is computed from the current data, so it stays right after each monthly rebuild.
 const PRESETS = [
-  {id:'singles-twins', a:'All:singles', b:'All:twins', label:'All singles vs all twins',
+  {id:'singles-twins', a:'All:singles', b:'All:twins', label:'Listed singles vs listed twins',
    hook:'The big picture: how does the piston-twin accident record differ from the singles’?'},
   {id:'pistons-turboprops', a:'All:singles', b:'All:turboprops', label:'Piston singles vs turboprops',
    hook:'Moving up: how does the single-engine turboprop record differ from the piston singles’?'},
@@ -2102,7 +2102,7 @@ fetch('data/accidents.json').then(r=>{ if(!r.ok) throw new Error(r.status); retu
   if(st.view==='funnel'){ document.body.classList.add('fv'); $('sfMore').open=false; }
   buildControls(); syncControls();
   const fmt=s=>{ const [y,m,dd]=s.split('-'); return `${dd}-${MON[+m]}-${y}`; };
-  $('dataNote').innerHTML=`<b>${R.length.toLocaleString()}</b> accidents, 1982 to date. NTSB data as of ${fmt(M.ntsbAsOf)}; FAA registry as of ${fmt(M.regAsOf)}. Tap Type A or Type B to tick one type or several (they are added together), or a group such as All pistons or All turboprops. All your settings are saved in the page link, so you can bookmark this comparison or share it.`;
+  $('dataNote').innerHTML=`<b>${R.length.toLocaleString()}</b> accidents, 1982 to date. NTSB data as of ${fmt(M.ntsbAsOf)}; FAA registry as of ${fmt(M.regAsOf)}. Tap Type A or Type B to tick one type or several (they are added together), or a group such as Listed pistons or Listed turboprops. All your settings are saved in the page link, so you can bookmark this comparison or share it.`;
   $('loading').hidden=true; $('app').hidden=false;
   update();
   if(st.tail){ $('tailIn').value=st.tail; liveFetch(st.tail); renderRecent(); setTimeout(()=>$('h8').scrollIntoView({block:'start'}),50); }  // v0.37: a tail= link opens on section 9
