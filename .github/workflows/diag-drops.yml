@@ -1,0 +1,49 @@
+# One-off diagnostic (08-Dec-2026): runs only on the diag-drops branch; writes diag/report.md there.
+name: Diagnostic - dropped accidents
+on:
+  push:
+    branches: [diag-drops]
+    paths: ['build/diag_drops.py', '.github/workflows/diag-drops.yml']
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      NTSB: https://data.ntsb.gov/avdata/FileDirectory/DownloadFile?fileID=C%3A%5Cavdata%5C
+      FAA_URL: https://registry.faa.gov/database/ReleasableAircraft.zip
+      UA: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq mdbtools
+      - run: |
+          mkdir -p raw
+          curl -fL --retry 3 --retry-delay 20 -A "$UA" -o raw/avall.zip "${NTSB}avall.zip"
+      - id: faa
+        continue-on-error: true
+        run: curl -fL --retry 3 --retry-delay 20 -A "$UA" -o raw/ReleasableAircraft.zip "$FAA_URL"
+      - if: steps.faa.outcome != 'success'
+        uses: actions/cache/restore@v5
+        with:
+          path: raw/ReleasableAircraft.zip
+          key: faa-registry-none
+          restore-keys: faa-registry-
+      - run: |
+          D=$HOME/data
+          mkdir -p $D/ntsb/csv $D/reg work
+          unzip -o -q raw/avall.zip -d work
+          unzip -o -q raw/ReleasableAircraft.zip MASTER.txt DEREG.txt ACFTREF.txt ENGINE.txt -d $D/reg
+          for t in events aircraft engines Events_Sequence Findings narratives; do mdb-export work/avall.mdb $t > $D/ntsb/csv/$t.csv; done
+      - run: |
+          ln -sfn "$GITHUB_WORKSPACE/build" "$HOME/scripts"
+          mkdir -p "$HOME/app" && ln -sfn "$GITHUB_WORKSPACE/site" "$HOME/app/piston-ga-stats"
+          cd build
+          python3 codes.py > /dev/null
+          python3 build_reg.py | head -1
+          python3 build_all.py | tail -3
+          cd .. && python3 build/diag_drops.py
+      - run: |
+          git config user.name "piston-ga-stats data bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add diag/report.md && git commit -m "Diagnostic report: dropped accidents" && git push
